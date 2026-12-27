@@ -244,3 +244,5 @@ dialog.curta{width:min(500px,calc(100vw - 32px));height:fit-content;max-height:c
 .recurso .bt.peq{color:var(--tinta)}
 .aviso{width:max-content}
 .espera .papel{min-height:150px}#antigas{margin-bottom:22px}
+.bolsinha{max-width:460px}.bolsinha .outros b{font-size:30px;min-width:64px}.bolsinha button:disabled{opacity:.5}.quanto{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:end;margin-top:12px}.quanto .campo{margin:0}.quanto .bt{min-height:46px}
+@media(max-width:420px){.quanto{grid-template-columns:1fr 1fr}.quanto .campo{grid-column:1/-1}}

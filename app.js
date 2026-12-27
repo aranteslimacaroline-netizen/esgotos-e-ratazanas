@@ -246,9 +246,11 @@ function oficinaGeral(){
     const alvos=c.mochila.map((x,i)=>({x,i})).filter(({x})=>melhoriasDe(x.it).includes(m));
     return `<div class="linha"><div><strong>${m.nome}</strong>${m.desc}<span class="leve"> ${m.preco} T$, ${m.esp===1?'1 espaço':m.esp+' espaços'}.</span></div><div class="acoes">${alvos.map(({x,i})=>x.mels.includes(m)?`<span class="sel">Em ${x.it.nome.replace(/ \(.*/,'')}</span>`:`<button class="bt peq" id="of-${m.id}-${i}" data-a="melhorar" data-i="${i}" data-v="${m.id}">Pôr em ${x.it.nome.replace(/ \(.*/,'')}</button>`).join('')||'<span class="leve">Nada na sua mochila aceita esta.</span>'}</div></div>`}).join('')}`).join('')}</section>`;
 }
+// Tampinhas mudam durante a partida: 1 por vez, ou o valor inteiro com Ganhei e Gastei.
+const bolsinha=()=>`<div class="bolsinha"><div class="outros"><span>Tampinhas (T$)</span><button id="ta-" data-a="tampas" data-i="-1" aria-label="Tirar 1 tampinha" ${c.bolsa>0?'':'disabled'}>−</button><b aria-live="polite">${c.bolsa}</b><button id="ta+" data-a="tampas" data-i="1" aria-label="Somar 1 tampinha">+</button></div><div class="quanto"><label class="campo"><span>Quantas?</span><input id="ta-n" type="number" inputmode="numeric" min="1" max="9999" placeholder="Ex.: 15"></label><button class="bt" id="ta-ganhei" data-a="tampasDe" data-i="1">Ganhei</button><button class="bt" id="ta-gastei" data-a="tampasDe" data-i="-1">Gastei</button></div></div>`;
 function equipamento(){
   return `<section class="papel" id="equip"><h2>Equipamento</h2><p style="margin-top:8px">Seu rato começa com ${c.inicial} T$. Carga: ${num(c.peso)} de ${c.carga}.</p>
-  <label class="campo" style="max-width:220px;margin-top:10px"><span>Tampinhas agora (T$)</span><input id="tampinhas" data-n="1" type="number" inputmode="numeric" max="9999" value="${c.bolsa}"></label>${c.alertas.map(x=>`<p class="erro">${x}</p>`).join('')}
+  ${bolsinha()}${c.alertas.map(x=>`<p class="erro">${x}</p>`).join('')}
   ${mochilaLista()}<button class="bt sim" id="b-loja" data-a="loja" style="margin:16px 0">Pegar equipamento</button>${area('itens','Anotações da mochila')}</section>${oficinaGeral()}`;
 }
 /* ---- magias ---- */
@@ -288,7 +290,7 @@ function jogo(){
   const conta=(q,t)=>`<div class="conta ${q}"><h2>${t}</h2><div class="n"><button id="${q}-" data-a="conta" data-v="${q}" data-i="-1" aria-label="Perder 1">−</button><b aria-live="polite">${agora(q)}<small> / ${c[q]}</small></b><button id="${q}+" data-a="conta" data-v="${q}" data-i="1" aria-label="Ganhar 1">+</button></div><div class="barra"><i style="width:${c[q]?agora(q)/c[q]*100:0}%"></i></div>${q==='pv'&&c.rec.temp?`<p class="temp"><button id="tp-" data-a="temp" data-i="-1" aria-label="Tirar 1 de vida temporária">−</button><b>+${c.rec.temp} temporária</b><button id="tp+" data-a="temp" data-i="1" aria-label="Somar 1 de vida temporária">+</button></p>`:''}</div>`;
   const habs=[c.raca.hab,c.origem&&c.origem.hab,c.mut&&[c.mut.nome,c.mut.desc],c.classe&&c.classe.hab,c.magia.codigo&&['Código de honra: '+c.magia.codigo.nome,`${c.magia.codigo.promessa} Benefício: ${c.magia.codigo.ganho}`],...c.escolhas.map(x=>[x[1],x[2]]),...c.degraus.filter(d=>d.multi).flatMap(d=>[d.multi.hab,...(d.multiEsc||[]).filter(Boolean).map(o=>[o[1],o[2]])]),...c.habs.map(h=>[h.nome,h.desc])].filter(Boolean);
   return `<div class="vida ${agora('pv')?'':'zerou'}">${conta('pv','Pontos de vida')}${conta('pf','Pontos de foco')}</div><p style="margin:-8px 0 22px"><button class="bt" id="desc" data-a="encher">Descansar e encher tudo</button>${c.rec.temp?'':'<button class="lk" id="tp-mais" data-a="temp" data-i="1">Somar vida temporária</button>'}</p>
-  ${morrendo()}${barrasClasse()}${defesaAgora()}
+  ${morrendo()}${barrasClasse()}<section class="papel" id="tampas"><h2>Tampinhas</h2><p style="margin-top:8px">O que você ganhar ou gastar na partida. Compras feitas em Equipamento já descontam sozinhas.</p>${bolsinha()}</section>${defesaAgora()}
   <section class="papel"><h2>Atacar</h2><p style="margin-top:8px">Toque em um ataque para rolar o acerto e o dano.</p>${c.ataques.map((a,i)=>`<button class="escolher" id="atq-${i}" data-a="atacar" data-i="${i}"><span><strong>${a.nome}</strong>${txtAtaque(a)}</span><span class="vai">Rolar</span></button>`).join('')}</section>
   ${c.magia.sabe.length?`<section class="papel"><h2>Conjurar</h2><p style="margin-top:8px">${c.rec.sangue&&E.pagaVida?'Você está pagando as magias com vida. O custo sai sozinho quando você rola.':'O foco é gasto sozinho quando você rola.'}</p>${c.magia.complementos.length?`<p class="rot">Complementos da próxima magia</p><div class="partes">${c.magia.complementos.map(x=>`<button id="cp-${x.id}" data-a="usarComp" data-v="${x.id}" aria-pressed="${E.comp.includes(x.id)}">${x.nome} (${x.id==='barata'?'−1 PF':x.custo})</button>`).join('')}</div>`:''}${[1,2,3].map(n=>{const l=c.magia.sabe.filter(x=>x.m.n===n).sort((a,b)=>a.m.id<b.m.id?-1:1);return l.length?`<h3 class="sub">Nível ${n}, ${CUSTO_MAGIA[n]} PF</h3><div class="magias">${l.map(x=>cartaMagia(x.m,x.s,1)).join('')}</div>`:''}).join('')}</section>`:''}
   <section class="papel"><h2>Rolar dados</h2><p style="margin-top:8px">Quantos dados?</p><div class="partes">${[1,2,3,4,5,6].map(n=>`<button id="qd-${n}" data-a="qtdDado" data-i="${n}" aria-pressed="${E.qtd===n}">${n}</button>`).join('')}</div><div class="soltos">${[4,6,8,10,12,20].map(l=>`<button id="dl-${l}" data-a="dadoLivre" data-i="${l}">${dado(l,l)}<b>d${l}</b></button>`).join('')}</div></section>
@@ -643,6 +645,8 @@ const A={
   nivel(v,i){f.nivel=i;desenhar();salvar()},
   sobeAtr(v,i){f.sobeAtr[i]=v;desenhar();salvar()},
   subirUma(v,i){const d=c.degraus.find(x=>x.n===i);f.sobe[i]=d.sobe.includes(v)?d.sobe.filter(x=>x!==v):[...d.sobe,v];desenhar();salvar();subir(i)},
+  tampas(v,i){if(c.bolsa+i<0&&i<0)return avisar(`Você só tem ${Math.max(0,c.bolsa)} T$.`);f.ajuste=Math.max(-9999,Math.min(9999,f.ajuste+i));desenhar();salvar()},
+  tampasDe(v,i){const n=Math.min(9999,Math.floor(+$('#ta-n').value)||0);if(n<1){$('#ta-n').focus();return avisar('Escreva quantas tampinhas.')}if(i<0&&n>c.bolsa)return avisar(`Você só tem ${Math.max(0,c.bolsa)} T$.`);A.tampas('',i*n);avisar(`${i>0?'Ganhou':'Gastou'} ${n} T$. Agora você tem ${c.bolsa}.`)},
   loja, atacar:(v,i)=>atacar(i), melhorar:(v,i)=>oficina(i,v),
   porMel:(v,i)=>porMelhoria(v,i,true), ganharMel:(v,i)=>porMelhoria(v,i,false),
   tirarMel(v,i){const m=f.mochila[i];m.mel=m.mel.filter(x=>x.id!==v);desenhar();salvar();oficina(i)},
@@ -674,7 +678,6 @@ document.addEventListener('input',ev=>{
   if(t.dataset.k){f.mochila[+t.dataset.k].per=t.value||null;desenhar();salvar()}
   if(t.dataset.p){const p=f.pestes[+t.dataset.i],k=t.dataset.p;if(['max','dn','rd'].includes(k)){if(t.value==='')return;p[k]=Math.max(k==='max'?1:0,Math.min(999,Math.floor(+t.value)||0))}else p[k]=t.value;desenhar();salvar()}
   if(t.dataset.g){f.genero=t.value||null;desenhar();salvar()}
-  if(t.dataset.n&&t.value!==''){f.ajuste=Math.max(-9999,Math.min(9999,Math.floor(+t.value)||0))-c.inicial+c.gasto;c=calcular(f);$('#lado').innerHTML=lado();salvar()}
 });
 document.addEventListener('submit',async ev=>{
   ev.preventDefault();const fo=ev.target,b=fo.querySelector('.bt'),er=fo.querySelector('.erro'),val=id=>$('#'+id).value;
