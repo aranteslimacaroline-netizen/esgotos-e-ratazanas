@@ -50,10 +50,11 @@ const gravar=()=>{clearTimeout(relogio);relogio=null;if(!Contas.atual())return;i
 const ratoPerfil=()=>{const r=Contas.perfil().rato;return r&&typeof r==='object'?limpar({raca:r.raca,classe:r.classe,visual:r.visual}):null};
 const salvar=()=>{clearTimeout(relogio);relogio=setTimeout(gravar,250)};
 addEventListener('pagehide',()=>relogio&&gravar());
-function avisar(t){$('#avisos').innerHTML=`<div class="aviso">${e(t)}</div>`;clearTimeout(avisar.t);avisar.t=setTimeout(()=>$('#avisos').innerHTML='',3500)}
+function avisar(t,tempo=3500){$('#avisos').innerHTML=`<div class="aviso">${e(t)}</div>`;clearTimeout(avisar.t);avisar.t=setTimeout(()=>$('#avisos').innerHTML='',tempo)}
 
 function ir(tela,id){gravar();E.tela=tela;E.id=id||null;f=id?fichas.find(x=>x.id===id)||null:null;if(tela==='avatar')f=ratoPerfil()||limpar({raca:RACAS[0].id});if(tela==='ficha'&&!f)E.tela='ninho';desenhar();scrollTo(0,0)}
 function desenhar(){
+  if(E.tela==='espera'){app.innerHTML=telaEspera();return}
   const foco=document.activeElement&&document.activeElement.id;
   if(!Contas.atual()&&E.tela!=='livro') E.tela='entrada';
   if(E.tela==='entrada') app.innerHTML=telaEntrada();
@@ -94,17 +95,18 @@ function telaPerfil(){
   <div class="formas"><form class="papel" id="fNome" novalidate><h2>Nome de usuário</h2><label class="campo"><span>Só uma conta pode usar cada nome</span><input id="pf-nome" autocomplete="nickname" autocapitalize="none" spellcheck="false" maxlength="40" value="${e(p.nome)}" required></label><p class="erro" role="alert"></p><button class="bt sim">Salvar nome</button></form>
   <form class="papel" id="fEmail" novalidate><h2>E-mail</h2><label class="campo"><span>${p.email?'Novo e-mail':'Seu e-mail'}</span><input id="pf-email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" maxlength="120" value="${e(p.email)}" required></label>${campoSenha('pf-senha1','Sua senha, para confirmar')}<p class="erro" role="alert"></p><button class="bt sim">Salvar e-mail</button></form>
   <form class="papel" id="fSenha" novalidate><h2>Senha</h2><input type="text" autocomplete="username" value="${e(p.email||p.nome)}" hidden>${campoSenha('pf-antiga','Senha atual')}${campoSenha('pf-nova','Senha nova',1)}<p class="erro" role="alert"></p><button class="bt sim">Trocar senha</button></form>
-  <section class="papel"><h2>Onde fica tudo</h2><p style="margin:8px 0">Sua conta e suas fichas ficam guardadas só neste navegador. O e-mail não é enviado para ninguém, então ainda não dá para recuperar uma senha esquecida por ele.</p><p>Para usar um rato em outro aparelho, volte à toca e toque em "Levar para outro aparelho".</p><p style="margin-top:16px"><button class="bt" data-a="sair">Sair da conta</button></p></section></div></main>`;
+  <section class="papel"><h2>Onde fica tudo</h2>${Contas.nuvem?`<p style="margin:8px 0">Suas fichas ficam na sua conta, na internet. Entre com o mesmo e-mail em outro aparelho e elas aparecem lá.</p><p>Sem internet, as mudanças ficam guardadas aqui e sobem quando ela voltar.</p>${p.confirmado?'':'<p style="margin-top:12px"><b>Seu e-mail ainda não foi confirmado.</b> Mandamos um link para ele. Confirmar garante que você consegue recuperar a senha.</p><p><button class="lk" id="pf-conf" data-a="confirmar">Já confirmei ou quero outro link</button></p>'}`:'<p style="margin:8px 0">Sua conta e suas fichas ficam guardadas só neste navegador. O e-mail não é enviado para ninguém, então ainda não dá para recuperar uma senha esquecida por ele.</p><p>Para usar um rato em outro aparelho, volte à toca e toque em "Levar para outro aparelho".</p>'}<p style="margin-top:16px"><button class="bt" data-a="sair">Sair da conta</button></p></section></div></main>`;
 }
+const telaEspera=()=>`<main class="fora entrada espera"><div><h1>Esgotos &amp; Ratazanas</h1>${toca()}</div><section class="papel"><h2 role="status">${E.falha?'A toca não abriu':'Abrindo a toca…'}</h2>${E.falha?`<p style="margin:10px 0 16px">${e(E.falha)}</p><button class="bt sim" data-a="recarregar">Tentar de novo</button>`:'<p style="margin-top:10px">Procurando sua conta e suas fichas.</p>'}</section></main>`;
 function telaEntrada(){
   const criar=E.aba==='criar';
   return `<main class="fora entrada"><div><h1>Esgotos &amp; Ratazanas</h1>${toca()}</div>
   <form class="papel" id="fEntrada" novalidate><div class="abas" role="tablist"><button type="button" role="tab" aria-selected="${!criar}" data-a="aba" data-v="entrar">Entrar</button><button type="button" role="tab" aria-selected="${criar}" data-a="aba" data-v="criar">Criar conta</button></div>
   ${criar?`<label class="campo"><span>Nome de usuário</span><input id="u-nome" autocomplete="nickname" autocapitalize="none" spellcheck="false" maxlength="40" required></label><label class="campo"><span>E-mail</span><input id="u-email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" maxlength="120" required></label>`
-  :`<label class="campo"><span>Nome de usuário ou e-mail</span><input id="u-email" type="text" autocomplete="username" autocapitalize="none" maxlength="120" required></label>`}
+  :`<label class="campo"><span>${Contas.nuvem?'E-mail':'Nome de usuário ou e-mail'}</span><input id="u-email" type="${Contas.nuvem?'email':'text'}" autocomplete="username" autocapitalize="none" maxlength="120" required></label>`}
   ${campoSenha('u-senha','Senha',criar)}
-  <p class="erro" id="erro" role="alert"></p><button class="bt sim" style="width:100%">${criar?'Criar conta e entrar':'Entrar na toca'}</button>
-  <p class="leve" style="margin-top:14px">Por enquanto a conta e as fichas ficam guardadas só neste navegador. O e-mail não é enviado para ninguém. Use uma senha que você não usa em outros lugares.</p><button type="button" class="lk" id="t-livro" data-a="livro">Ler o livro de regras</button></form></main>`;
+  <p class="erro" id="erro" role="alert"></p><button class="bt sim" style="width:100%">${criar?'Criar conta e entrar':'Entrar na toca'}</button>${Contas.nuvem&&!criar?'<p style="text-align:center;margin-top:8px"><button type="button" class="lk" id="u-esqueci" data-a="esqueci">Esqueci minha senha</button></p>':''}
+  <p class="leve" style="margin-top:14px">${Contas.nuvem?criar?'Sua conta abre em qualquer aparelho. O e-mail serve só para entrar e recuperar a senha, e os outros jogadores não veem.':'Suas fichas abrem em qualquer aparelho com a mesma conta.':'Por enquanto a conta e as fichas ficam guardadas só neste navegador. O e-mail não é enviado para ninguém. Use uma senha que você não usa em outros lugares.'}</p><button type="button" class="lk" id="t-livro" data-a="livro">Ler o livro de regras</button></form></main>`;
 }
 const topo=x=>`<header class="topo"><div class="fora"><b>Esgotos &amp; Ratazanas</b><nav aria-label="Menu principal">${E.tela==='livro'?'':'<button class="lk" id="t-livro" data-a="livro">Livro de regras</button>'}${Contas.atual()&&!['perfil','avatar'].includes(E.tela)?`<button class="lk nome-conta" id="t-perfil" data-a="perfil" aria-label="Abrir o perfil de ${e(Contas.perfil().nome)}">${e(Contas.perfil().nome)}</button>`:''}${x}</nav></div></header>`;
 /* ---- livro de regras ---- */
@@ -126,9 +128,10 @@ function telaLivro(){
 }
 function telaNinho(){
   return topo(`<button class="lk" data-a="sair">Sair</button>`)+`<main class="fora ninho"><h1>${fichas.length?'Os ratos da sua toca':'Sua toca está vazia'}</h1>
-  <div class="ratos">${fichas.map(x=>{const k=calcular(x);return `<article class="cartao"><button class="abre" data-a="abrir" data-v="${x.id}"><div class="foto">${desenhoVivo(x)}</div><span class="txt"><strong>${e(x.nome)||'Rato sem nome'}</strong>${[k.raca&&k.raca.nome,k.classe?`${k.classe.nome} nível ${k.nivel}`:'Nível 0'].filter(Boolean).join(', ')}<br>${k.pv?`PV ${k.pv}, PF ${k.pf}, DN ${k.dn}`:'Ficha começada'}</span></button><div class="pe"><button class="lk" data-a="codigo" data-v="${x.id}">Levar para outro aparelho</button><button class="lk" data-a="apagar" data-v="${x.id}">Apagar</button></div></article>`}).join('')}
+  ${Contas.nuvem&&antigas().length?`<section class="papel recado" id="antigas"><p><b>${antigas().length===1?'Há 1 ficha guardada':`Há ${antigas().length} fichas guardadas`} só neste navegador.</b> São de antes das contas na internet. Quer colocar na sua conta?</p><div class="acoes" style="margin-top:12px"><button class="bt sim" data-a="trazerAntigas">Trazer para minha conta</button><button class="lk" data-a="naoTrazer">Não são minhas</button></div></section>`:''}
+  <div class="ratos">${fichas.map(x=>{const k=calcular(x);return `<article class="cartao"><button class="abre" data-a="abrir" data-v="${x.id}"><div class="foto">${desenhoVivo(x)}</div><span class="txt"><strong>${e(x.nome)||'Rato sem nome'}</strong>${[k.raca&&k.raca.nome,k.classe?`${k.classe.nome} nível ${k.nivel}`:'Nível 0'].filter(Boolean).join(', ')}<br>${k.pv?`PV ${k.pv}, PF ${k.pf}, DN ${k.dn}`:'Ficha começada'}</span></button><div class="pe"><button class="lk" data-a="codigo" data-v="${x.id}">${Contas.nuvem?'Mandar uma cópia':'Levar para outro aparelho'}</button><button class="lk" data-a="apagar" data-v="${x.id}">Apagar</button></div></article>`}).join('')}
   <button class="novo" data-a="novo"><i>+</i>Criar um rato</button></div>
-  <button class="bt" data-a="trazer">Trazer rato de outro aparelho</button></main>`;
+  <button class="bt" data-a="trazer">${Contas.nuvem?'Trazer rato por código':'Trazer rato de outro aparelho'}</button></main>`;
 }
 const campo=(id,rot,x='')=>`<label class="campo"><span>${rot}</span><input id="${id}" data-t="${id}" value="${e(f[id])}" autocomplete="off" maxlength="120" ${x}></label>`;
 const area=(id,rot)=>`<label class="campo"><span>${rot}</span><textarea id="${id}" data-t="${id}" maxlength="5000">${e(f[id])}</textarea></label>`;
@@ -569,7 +572,16 @@ const A={
   },
   fichaAvatar(v){if(jan.open)jan.close();Contas.usarFicha(v);desenhar();$('#pf-rato').focus({preventScroll:true})},
   fecharPerfil(){const v=E.voltaPerfil||{};if(v.tela==='livro'){E.tela='livro';desenhar()}else ir(v.tela==='ficha'?'ficha':'ninho',v.id);if(v.y)scrollTo(0,v.y)},
-  sair(){gravar();Contas.sair();fichas=[];E.aba='entrar';ir('entrada')},
+  async sair(){gravar();f=null;E.tela='entrada';const p=Contas.sair();fichas=[];E.aba='entrar';await p;ir('entrada')},
+  recarregar(){location.reload()},
+  async esqueci(){const er=$('#erro'),b=$('#u-esqueci');b.disabled=true;er.textContent='';try{await Contas.recuperar($('#u-email').value);avisar('Se houver uma conta com esse e-mail, o link para trocar a senha chega em alguns minutos. Olhe também o spam.',9000)}catch(x){er.textContent=x.message}b.disabled=false},
+  async confirmar(){const b=$('#pf-conf');b.disabled=true;try{const ok=await Contas.confirmarEmail();desenhar();avisar(ok?'E-mail confirmado!':'Mandamos outro link. Olhe também o spam.',6000)}catch(x){avisar(x.message);b.disabled=false}},
+  trazerAntigas(){
+    const l=antigas(),tem=new Set(fichas.map(x=>x.id));l.forEach(x=>{const n=limpar(x);if(tem.has(n.id))n.id=limpar({}).id;tem.add(n.id);fichas.push(n)});
+    const r=ratoAntigo();if(r&&!Contas.perfil().rato)Contas.guardarRato(r);
+    gravar();try{localStorage.setItem('er.trazidas','1')}catch{}desenhar();avisar(l.length===1?'Rato guardado na sua conta.':l.length+' ratos guardados na sua conta.');
+  },
+  naoTrazer(){try{localStorage.setItem('er.trazidas','1')}catch{}desenhar()},
   ninho(){ir('ninho')},
   livro(){E.volta={tela:E.tela,id:E.id,y:scrollY};gravar();E.tela='livro';E.busca='';desenhar();scrollTo(0,0);$('#lv-titulo').focus({preventScroll:true})},
   fecharLivro(){const v=E.volta||{};ir(!Contas.atual()?'entrada':['ficha','perfil','avatar'].includes(v.tela)?v.tela:'ninho',v.id);if(v.y)scrollTo(0,v.y)},
@@ -622,9 +634,9 @@ const A={
     f.mochila.push({id:v,pago:!!pago,mel:[],uso:!!it.vaga&&!c.mochila.some(x=>x.uso&&x.it.vaga===it.vaga)});desenhar();salvar();loja()},
   usar(v,i){const m=f.mochila[i],it=achar(ITENS,m.id);const liga=!m.uso;if(liga&&it.vaga)f.mochila.forEach(x=>{if(achar(ITENS,x.id).vaga===it.vaga)x.uso=false});m.uso=liga;desenhar();salvar()},
   largar(v,i){f.mochila.splice(i,1);desenhar();salvar()},
-  apagar(v){const x=fichas.find(y=>y.id===v);abrir('Apagar rato',`<div class="rola"><p>Apagar <b>${e(x.nome)||'este rato'}</b>? A ficha some deste aparelho e não dá para desfazer.</p><div class="acoes" style="margin-top:18px"><button class="bt nao" data-a="apagarMesmo" data-v="${v}">Apagar</button><button class="bt" data-a="fechar">Ficar com ele</button></div></div>`,1)},
+  apagar(v){const x=fichas.find(y=>y.id===v);abrir('Apagar rato',`<div class="rola"><p>Apagar <b>${e(x.nome)||'este rato'}</b>? A ficha some ${Contas.nuvem?'da sua conta, em todos os aparelhos,':'deste aparelho'} e não dá para desfazer.</p><div class="acoes" style="margin-top:18px"><button class="bt nao" data-a="apagarMesmo" data-v="${v}">Apagar</button><button class="bt" data-a="fechar">Ficar com ele</button></div></div>`,1)},
   apagarMesmo(v){fichas=fichas.filter(x=>x.id!==v);gravar();jan.close();desenhar()},
-  codigo(v){abrir('Levar para outro aparelho',`<div class="rola"><p>Copie este código e, no outro aparelho, use "Trazer rato de outro aparelho". Ele leva uma cópia: o que você mudar depois não passa sozinho.</p><label class="campo" style="margin-top:12px"><span>Código da ficha</span><textarea id="cod" readonly style="font:14px/1.4 monospace">${codificar(fichas.find(x=>x.id===v))}</textarea></label><button class="bt sim" data-a="copiar">Copiar código</button></div>`,1)},
+  codigo(v){abrir(Contas.nuvem?'Mandar uma cópia':'Levar para outro aparelho',`<div class="rola"><p>${Contas.nuvem?'Mande este código para alguém. A pessoa usa "Trazer rato por código" na toca dela e recebe uma cópia. Nos seus aparelhos você não precisa disso: é só entrar na conta.':'Copie este código e, no outro aparelho, use "Trazer rato de outro aparelho". Ele leva uma cópia: o que você mudar depois não passa sozinho.'}</p><label class="campo" style="margin-top:12px"><span>Código da ficha</span><textarea id="cod" readonly style="font:14px/1.4 monospace">${codificar(fichas.find(x=>x.id===v))}</textarea></label><button class="bt sim" data-a="copiar">Copiar código</button></div>`,1)},
   async copiar(){const t=$('#cod');t.select();try{await navigator.clipboard.writeText(t.value);avisar('Código copiado.');jan.close()}catch{avisar('Não deu para copiar sozinho. O código está selecionado, copie por ele.')}},
   trazer(){abrir('Trazer um rato',`<div class="rola"><label class="campo"><span>Cole o código da ficha</span><textarea id="cod" style="font:14px/1.4 monospace"></textarea></label><p class="erro" id="erroCod" role="alert"></p><button class="bt sim" data-a="colar">Trazer para a toca</button></div>`,1)},
   colar(){try{const x=abrirCodigo($('#cod').value);if(!x||typeof x!=='object'||!x.pontos)throw 0;const n=limpar({...x,id:null});fichas.push(n);gravar();jan.close();desenhar();avisar('Rato na toca.')}catch{$('#erroCod').textContent='Esse código não abriu. Confira se copiou inteiro.'}}
@@ -653,8 +665,8 @@ document.addEventListener('submit',async ev=>{
   if(['fNome','fEmail','fSenha'].includes(fo.id)){
     b.disabled=true;er.textContent='';
     try{
-      if(fo.id==='fNome') Contas.mudarNome(val('pf-nome')); else if(fo.id==='fEmail') await Contas.mudarEmail(val('pf-email'),val('pf-senha1')); else await Contas.mudarSenha(val('pf-antiga'),val('pf-nova'));
-      if(E.tela==='perfil')desenhar();avisar({fNome:'Nome salvo.',fEmail:'E-mail salvo. Ele também serve para entrar.',fSenha:'Senha trocada.'}[fo.id]);
+      if(fo.id==='fNome') await Contas.mudarNome(val('pf-nome')); else if(fo.id==='fEmail') await Contas.mudarEmail(val('pf-email'),val('pf-senha1')); else await Contas.mudarSenha(val('pf-antiga'),val('pf-nova'));
+      if(E.tela==='perfil')desenhar();avisar({fNome:'Nome salvo.',fEmail:Contas.nuvem?'Mandamos um link para o e-mail novo. A troca vale depois que você abrir o link.':'E-mail salvo. Ele também serve para entrar.',fSenha:'Senha trocada.'}[fo.id],fo.id==='fEmail'?8000:3500);
     }catch(x){er.textContent=x.message;b.disabled=false}
     return;
   }
@@ -669,7 +681,29 @@ function comecar(d){
   if(Contas.atual()){fichas=Contas.fichas().map(limpar);E.modo=d&&ABAS.some(x=>x[0]===d.modo)?d.modo:'rato';if(d&&['perfil','avatar'].includes(d.tela)){E.voltaPerfil=d.voltaPerfil||null;E.volta=d.volta||null;if(d.tela==='avatar')E.vis='raca';ir(d.tela)}else ir(d&&d.tela==='ficha'?'ficha':'ninho',d&&d.id);if(d&&d.y)scrollTo(0,d.y)}
   else desenhar();
 }
+// Outra tela ou outro aparelho mudou a conta: mostra o que chegou sem tirar a pessoa de onde está.
+function chegou(saiu){
+  if(saiu===true||!Contas.atual()){f=null;fichas=[];E.aba='entrar';if(E.tela!=='livro')E.tela='entrada';return desenhar()}
+  const mexendo=relogio&&E.tela==='ficha'?f:null;fichas=Contas.fichas().map(limpar);
+  // Quem está mudando a ficha neste instante não perde o que acabou de fazer.
+  if(mexendo){const i=fichas.findIndex(x=>x.id===mexendo.id);if(i>=0)fichas[i]=mexendo}
+  if(E.tela==='ficha'){f=fichas.find(x=>x.id===E.id)||null;if(!f){if(jan.open)jan.close();ir('ninho');return avisar('Essa ficha foi apagada em outro aparelho.')}}
+  if(['ficha','ninho'].includes(E.tela))desenhar();
+}
+async function ligar(d){
+  if(window.NUVEM){
+    E.tela='espera';desenhar();
+    try{
+      if(!window.Fogo)await new Promise((ok,nao)=>{const s=document.createElement('script');s.src='firebase.js';s.onload=ok;s.onerror=()=>nao(Error('Não consegui carregar uma parte do site. Confira a internet.'));document.head.append(s)});
+      Contas=NaNuvem(window.NUVEM);await Contas.iniciar(limpar,chegou);
+    }catch(x){E.falha=x.message;return desenhar()}
+    addEventListener('offline',()=>Contas.atual()&&avisar('Sem internet. O que você mudar fica guardado aqui e sobe depois.',6000));
+    addEventListener('online',()=>Contas.atual()&&avisar('A internet voltou. Salvando na sua conta.'));
+    E.tela='';
+  }
+  comecar(d);
+}
 const h=window.claude&&window.claude.hot;
 if(h&&h.snapshot) h.snapshot(()=>{gravar();return {tela:E.tela,id:E.id,modo:E.modo,cap:E.cap,volta:E.volta,voltaPerfil:E.voltaPerfil,y:scrollY}});
-if(h&&h.ready) h.ready(comecar); else comecar(h&&h.data);
+if(h&&h.ready) h.ready(ligar); else ligar(h&&h.data);
 }

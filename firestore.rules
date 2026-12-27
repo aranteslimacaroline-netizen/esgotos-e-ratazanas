@@ -1,0 +1,41 @@
+rules_version = '2';
+// Cada pessoa só lê e muda a própria conta e as próprias fichas.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function sou(uid) { return request.auth != null && request.auth.uid == uid; }
+    function jogador(uid) { return /databases/$(database)/documents/jogadores/$(uid); }
+    function nome(chave) { return /databases/$(database)/documents/nomes/$(chave); }
+
+    match /jogadores/{uid} {
+      allow get: if sou(uid);
+      allow create, update: if sou(uid)
+        && request.resource.data.keys().hasOnly(['nome', 'chave', 'criada', 'rato', 'usaFicha'])
+        && request.resource.data.nome is string && request.resource.data.nome.size() > 0 && request.resource.data.nome.size() <= 40
+        && request.resource.data.chave is string
+        && request.resource.data.criada is number
+        && request.resource.data.get('rato', '') is string && request.resource.data.get('rato', '').size() < 20000
+        && getAfter(nome(request.resource.data.chave)).data.uid == uid;
+
+      match /fichas/{id} {
+        allow read, delete: if sou(uid);
+        allow create, update: if sou(uid)
+          && request.resource.data.keys().hasOnly(['d', 'ordem'])
+          && request.resource.data.d is string && request.resource.data.d.size() < 300000
+          && request.resource.data.ordem is number;
+      }
+    }
+
+    // Nome de usuário único: o documento só pode ser criado se ainda não existir, e cada conta segura um só.
+    match /nomes/{chave} {
+      allow get: if true;
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && chave.size() < 600
+        && getAfter(jogador(request.auth.uid)).data.chave == chave;
+      allow delete: if request.auth != null
+        && resource.data.uid == request.auth.uid
+        && getAfter(jogador(request.auth.uid)).data.chave != chave;
+    }
+  }
+}

@@ -1,5 +1,4 @@
-// Contas e fichas. Por enquanto guarda tudo neste navegador.
-// Para ligar um servidor de verdade, basta trocar as funções deste arquivo.
+// Contas e fichas guardadas só neste navegador. Quando nuvem-config.js tem um projeto, nuvem.js assume no lugar.
 // Contas novas são guardadas pelo e-mail. As antigas continuam guardadas pelo nome e podem ganhar um e-mail no perfil.
 const COMUNS = ['12345678','123456789','1234567890','senha123','senha1234','password1','qwerty123','abc12345','abcd1234','brasil123','mudar123','a1234567','queijo123','ratazana1','ratazana123'];
 const REGRAS_SENHA = [
@@ -11,7 +10,7 @@ const REGRAS_SENHA = [
 const senhaForte = (s,...dados) => REGRAS_SENHA.every(r=>r[2](s,...dados));
 const emailValido = x => /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/.test(x.trim());
 
-const Contas = (()=>{
+let Contas = (()=>{
   const mem={}; let persiste=true;
   const ler=k=>{try{const v=localStorage.getItem(k);return v===null?(mem[k]??null):JSON.parse(v)}catch{return mem[k]??null}};
   const por=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch{persiste=false}};

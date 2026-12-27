@@ -243,3 +243,4 @@ dialog.curta{width:min(500px,calc(100vw - 32px));height:fit-content;max-height:c
 @media(prefers-reduced-motion:reduce){.pinos svg{transition:none}}
 .recurso .bt.peq{color:var(--tinta)}
 .aviso{width:max-content}
+.espera .papel{min-height:150px}#antigas{margin-bottom:22px}

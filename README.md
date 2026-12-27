@@ -18,10 +18,15 @@ O site é HTML, CSS e JavaScript puro, sem instalação. Coloque a pasta em qual
 | `recursos.js` | Barras de Fúria, Saque e Sangue |
 | `ratos.js`, `expressoes.js` | Desenho dos ratos |
 | `livro.js` | Livro de regras |
-| `contas.js` | Cadastro, login e salvamento |
+| `contas.js` | Contas guardadas só no navegador |
+| `nuvem.js`, `nuvem-config.js` | Contas na internet, com Firebase |
+| `firebase.js` | Biblioteca do Firebase já empacotada |
+| `firestore.rules` | Regras de segurança do banco |
 
 ## Contas e fichas
 
-Tudo fica guardado só no navegador de quem usa. Nenhuma conta, e-mail, senha ou ficha está neste repositório. Uma ficha passa para outro aparelho por código copiado.
+No site publicado, contas e fichas ficam no Firebase (plano gratuito Spark) e abrem em qualquer aparelho. O login é por e-mail e senha, e cada nome de usuário é único. Em qualquer outro endereço, como uma cópia local, tudo fica só no navegador.
+
+Nenhuma conta, senha ou ficha está neste repositório. Os dados em `nuvem-config.js` são públicos por natureza: a proteção vem de `firestore.rules`. Ao mudar esse arquivo, publique as regras também no painel do Firebase, em Firestore > Regras.
 
 Não mude os ids nem as chaves do `localStorage`, para as fichas antigas continuarem abrindo.
