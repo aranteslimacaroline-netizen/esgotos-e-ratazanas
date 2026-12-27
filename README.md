@@ -2,6 +2,8 @@
 
 Site de fichas de personagem para o RPG de mesa Esgotos & Ratazanas 1.0. Funciona no computador e no celular.
 
+Site no ar: https://esgotoseratazanas.web.app
+
 ## Como abrir
 
 O site é HTML, CSS e JavaScript puro, sem instalação. Coloque a pasta em qualquer hospedagem de páginas, ou rode `python3 -m http.server` dentro dela e abra `http://localhost:8000`.
@@ -22,6 +24,10 @@ O site é HTML, CSS e JavaScript puro, sem instalação. Coloque a pasta em qual
 | `nuvem.js`, `nuvem-config.js` | Contas na internet, com Firebase |
 | `firebase.js` | Biblioteca do Firebase já empacotada |
 | `firestore.rules` | Regras de segurança do banco |
+
+## Publicação
+
+Cada mudança no ramo `main` vai sozinha para o endereço acima, pela tarefa em `.github/workflows/publicar.yml`. O acesso foi criado uma vez com `.github/ligar-publicacao.sh` e só este repositório pode usá-lo.
 
 ## Contas e fichas
 
