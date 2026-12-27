@@ -1,8 +1,20 @@
 {
   "hosting": {
     "site": "esgotoseratazanas",
-    "public": ".",
-    "ignore": ["firebase.json", "firestore.rules", "README.md", "**/.*", "**/node_modules/**", "gha-creds-*.json"],
-    "headers": [{"source": "**", "headers": [{"key": "Cache-Control", "value": "no-cache"}]}]
+    "public": "publico",
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ],
+    "ignore": [
+      "**/.*"
+    ]
   }
 }

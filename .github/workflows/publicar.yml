@@ -14,9 +14,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      # Só os arquivos do site vão ao ar.
+      - run: mkdir publico && cp index.html estilo.css *.js publico/
       - uses: google-github-actions/auth@v3
         with:
           project_id: esgotos-e-ratazanas
           workload_identity_provider: projects/641125323266/locations/global/workloadIdentityPools/github/providers/site
           service_account: publicar-site@esgotos-e-ratazanas.iam.gserviceaccount.com
-      - run: npx --yes firebase-tools@14 deploy --only hosting --project esgotos-e-ratazanas --non-interactive --debug
+      - run: npx --yes firebase-tools@14 deploy --only hosting --project esgotos-e-ratazanas --non-interactive
