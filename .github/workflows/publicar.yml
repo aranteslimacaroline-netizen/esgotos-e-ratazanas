@@ -1,0 +1,22 @@
+# Publica o site em https://esgotoseratazanas.web.app a cada mudança no ramo main.
+# O GitHub entra no Google por identidade temporária, então não há chave guardada aqui.
+name: Publicar no Firebase
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency: publicar
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          project_id: esgotos-e-ratazanas
+          workload_identity_provider: projects/641125323266/locations/global/workloadIdentityPools/github/providers/site
+          service_account: publicar-site@esgotos-e-ratazanas.iam.gserviceaccount.com
+      - run: npx --yes firebase-tools@14 deploy --only hosting --project esgotos-e-ratazanas --non-interactive
