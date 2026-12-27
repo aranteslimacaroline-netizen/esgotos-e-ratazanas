@@ -106,7 +106,7 @@ function telaEntrada(){
   :`<label class="campo"><span>${Contas.nuvem?'E-mail':'Nome de usuário ou e-mail'}</span><input id="u-email" type="${Contas.nuvem?'email':'text'}" autocomplete="username" autocapitalize="none" maxlength="120" required></label>`}
   ${campoSenha('u-senha','Senha',criar)}
   <p class="erro" id="erro" role="alert"></p><button class="bt sim" style="width:100%">${criar?'Criar conta e entrar':'Entrar na toca'}</button>${Contas.nuvem&&!criar?'<p style="text-align:center;margin-top:8px"><button type="button" class="lk" id="u-esqueci" data-a="esqueci">Esqueci minha senha</button></p>':''}
-  <p class="leve" style="margin-top:14px">${Contas.nuvem?criar?'Sua conta abre em qualquer aparelho. O e-mail serve só para entrar e recuperar a senha, e os outros jogadores não veem.':'Suas fichas abrem em qualquer aparelho com a mesma conta.':'Por enquanto a conta e as fichas ficam guardadas só neste navegador. O e-mail não é enviado para ninguém. Use uma senha que você não usa em outros lugares.'}</p><button type="button" class="lk" id="t-livro" data-a="livro">Ler o livro de regras</button></form></main>`;
+  <p class="leve" style="margin-top:14px">${Contas.nuvem?criar?'Sua conta abre em qualquer aparelho. O e-mail serve só para entrar e recuperar a senha, e os outros jogadores não veem.':'Suas fichas abrem em qualquer aparelho com a mesma conta.':'Nesta cópia do site, a conta e as fichas ficam só neste navegador. Para usar em qualquer aparelho, crie sua conta em <a href="https://aranteslimacaroline-netizen.github.io/esgotos-e-ratazanas/" target="_blank" rel="noopener" style="color:inherit;overflow-wrap:anywhere">aranteslimacaroline-netizen.github.io/esgotos-e-ratazanas</a>.'}</p><button type="button" class="lk" id="t-livro" data-a="livro">Ler o livro de regras</button></form></main>`;
 }
 const topo=x=>`<header class="topo"><div class="fora"><b>Esgotos &amp; Ratazanas</b><nav aria-label="Menu principal">${E.tela==='livro'?'':'<button class="lk" id="t-livro" data-a="livro">Livro de regras</button>'}${Contas.atual()&&!['perfil','avatar'].includes(E.tela)?`<button class="lk nome-conta" id="t-perfil" data-a="perfil" aria-label="Abrir o perfil de ${e(Contas.perfil().nome)}">${e(Contas.perfil().nome)}</button>`:''}${x}</nav></div></header>`;
 /* ---- livro de regras ---- */
@@ -313,7 +313,7 @@ const GOTA={furia:'M12 1C13 6 20 9 20 16a8 7.5 0 0 1-16 0C4 12 7 11 7 7c2 1 3 2 
 const pinos=(t,n,max)=>`<div class="pinos">${Array.from({length:max},(_,i)=>`<svg class="${i<n?'cheio':''}" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${GOTA[t]}"/></svg>`).join('')}</div>`;
 const usar=(a,nome,txt,pode=true,v='',liga)=>`<button id="rc-${a}${v}" data-a="rec" data-v="${a}${v?':'+v:''}" ${pode?'':'disabled'} ${liga===undefined?'':`aria-pressed="${liga}"`}><b>${nome}</b><span>${txt}</span></button>`;
 function barrasClasse(){
-  const {furia:u,saque:s,sangue:g}=c.rec,pf=agora('pf'),pv=agora('pv');let h='';
+  const {furia:u,saque:s,sangue:g,estrategista:l}=c.rec,pf=agora('pf'),pv=agora('pv');let h='';
   const topoR=(t,nome,n,max,frase)=>`<div class="rec-topo"><h2>${nome}</h2><div class="n"><button id="rc-${t}-" data-a="rec" data-v="${t}:-1" aria-label="Tirar 1 de ${nome}" ${n?'':'disabled'}>−</button><b aria-live="polite">${n}<small> / ${max}</small></b><button id="rc-${t}+" data-a="rec" data-v="${t}:1" aria-label="Somar 1 de ${nome}" ${n<max?'':'disabled'}>+</button></div></div>${pinos(t,n,max)}<p class="vale">${frase}</p>`;
   if(u) h+=`<section class="recurso furia" id="rc-furia">${topoR('furia','Fúria',u.n,u.max,u.max<1?'Sua Força está em 0, então a fúria não enche. O limite dela é a sua Força.':u.n?`Agora: <b>+${u.dano} de dano</b> e <b>+${u.rd} de RD</b>${u.ira?', <b>+2 na margem de ameaça</b>':''}. Você está descontrolado.`:'Vazia. Ela enche quando você apanha ou acerta um crítico.')}
   <div class="usos">${usar('furiaMais','Levei dano','Ganha 1 de fúria',u.n<u.max,'dano')}${usar('furiaMais','Acertei um crítico','Ganha 1 de fúria',u.n<u.max,'critico')}${u.temIra?u.ira?usar('iraAtaque','Atacar outro alvo','2 PF, após acertar',pf>=2):usar('ira','Ira Infinita',`Com 4 de fúria: +${Math.floor(pv/2)} de vida temporária e +2 de margem`,u.podeIra):''}</div>
@@ -329,6 +329,12 @@ function barrasClasse(){
   <p class="vale">${[g.rd&&`<b>+${g.rd} de RD</b>`,g.dano&&`<b>+${g.dano} de dano físico</b>`].filter(Boolean).join(' e ')||'É a vida que você gastou em Magia no Sangue. Ela só volta com descanso.'}</p>
   <div class="usos">${c.magia.sabe.length?usar('pagar','Pagar magias com vida',`+1d${g.dado} no dano ou na cura`,true,'',!!E.pagaVida):''}${g.flagelar===null?'':[2,4].filter(n=>n<=g.flagelar).map(n=>usar('flagelar',`Flagelar: ${n} de vida`,`+${n/2} de dano físico até o fim da cena`,!g.dano&&pv>=n,n)).join('')}${g.vampiro&&g.vampiro.ganha?usar('vampiro','Vampírico',`Causei dano com sangue: +${g.vampiro.ganha} de vida temporária`,c.rec.temp<g.vampiro.max):''}</div>
   <details><summary>Como funciona</summary><ul><li>Ligue "Pagar magias com vida" e conjure: o custo sai da vida em vez do foco.</li><li>Essa vida fica presa. Curas não passam desse limite até você descansar.</li>${g.temDor?`<li>Abraçar a Dor: +1 de RD a cada 3 de vida perdidos assim na cena. Você perdeu ${g.dor}.</li>`:''}${g.flagelar!==null&&g.flagelar<2?'<li>Flagelar precisa de Vigor 2 para render dano.</li>':''}${g.sobrecarga?'<li>Sobrecarga Sangrenta: se a magia derrubar você a 0, ela ganha +1d6 para cada magia que você conhece.</li>':''}</ul></details></section>`;
+  if(l){
+    const nomePer=l.per&&achar(PERICIAS,l.per).nome,custo=l.plano?'Grátis pelo plano, com bônus dobrado':'2 PF e uma ação completa',pode=l.plano||pf>=2;
+    h+=`<section class="recurso estrategista" id="rc-estrategista"><h2>Estrategista</h2>
+    <p class="vale">${[l.prever&&'<b>Combate avaliado</b>: você pode prever o inimigo',l.avalia&&`<b>+${l.avalia*2} em ${nomePer}</b> até o fim da cena`,l.brecha&&`<b>+${l.dados}d8 de dano</b> nos ataques`,l.plano&&'<b>Plano pronto</b>: avalie a próxima cena de graça, com o dobro do bônus'].filter(Boolean).join('. ')||'Avalie a cena para ganhar um bônus'}.</p>
+    <div class="usos">${l.prever?usar('prever','Prever o inimigo',`1 PF: a ação dele tem desvantagem${l.prever>1?' dupla, −4':', −2'}`,pf>0):usar('avCombate','Avaliar combate',custo,pode)}${usar('avInvestiga',l.avalia?'Trocar de perícia':'Avaliar investigação',l.avalia?`Nova avaliação. ${custo}`:custo,pode)}${usar('plano','Planejar no interlúdio',l.plano?'O plano já está pronto':'2 PF: a próxima cena começa com bônus dobrado',!l.plano&&pf>=2)}${usar('brecha','Furtivo ou alvo vulnerável',`+${l.dados}d8 de dano enquanto estiver ligado`,true,'',l.brecha)}${l.fraqueza?usar('fraqueza','Apontar Fraqueza','1 PF e ação de movimento: teste Investigar, DT 8',pf>0):''}</div>
+    <details><summary>Como funciona</summary><ul><li>Combate: cada vez que prever uma ação, gaste 1 PF e avise o Mestre. O inimigo faz aquela ação com desvantagem.</li><li>Investigação: a Vantagem entra sozinha na perícia escolhida, até você tocar em "Começar cena nova".</li><li>Interlúdio: o plano fica guardado até a próxima cena de combate ou investigação.</li><li>Ligue "Furtivo ou alvo vulnerável" antes de atacar. O dado extra não multiplica no crítico, porque só os dados da arma multiplicam.</li><li>Em qualquer emboscada, sua ou contra você, você age primeiro em um turno extra na primeira rodada.</li></ul></details></section>`}
   return h?`<div class="recursos">${h}<p><button class="bt" id="rc-cena" data-a="rec" data-v="cena">Começar cena nova</button></p></div>`:'';
 }
 // Mexe na fúria e cuida do que vem junto: descontrole e Vontade de Ferro.
@@ -338,7 +344,17 @@ function mudaFuria(i){
   if(u.n&&!n){f.cond=f.cond.filter(x=>x!=='descontrolado');r.ira=false}
 }
 function sangrar(n){const r=f.rec;f.pvAgora=agora('pv')-n;r.sangue=(r.sangue||0)+n;r.dor=(r.dor||0)+n;if(!f.pvAgora){f.morte=0;E.sumiu=null}}
+// A avaliação custa 2 PF, a não ser que haja um plano do interlúdio, que dobra o bônus.
+function avaliar(){const r=f.rec,p=c.rec.estrategista.plano;if(p)r.plano=false;else f.pfAgora=agora('pf')-2;return p?2:1}
+function escolherAvaliacao(){
+  abrir('Vantagem em qual perícia?',`<div class="rola"><div class="ops">${PERICIAS.map(p=>`<button class="op" id="av-${p.id}" data-a="rec" data-v="avPer:${p.id}" ${c.rec.estrategista.per===p.id?'disabled':''}><span><strong>${p.nome}</strong>${sinal(bonus(p.id))} agora</span></button>`).join('')}</div></div>`);
+}
 const REC={
+  avCombate(){f.rec.prever=avaliar();avisar('Combate avaliado. Agora você pode prever ações do inimigo.')},
+  avInvestiga(){escolherAvaliacao()}, avPer(v){const n=avaliar();f.rec.avPer=v;f.rec.avalia=n;jan.close();avisar(`+${n*2} em ${achar(PERICIAS,v).nome} até o fim da cena.`)},
+  prever(){f.pfAgora=agora('pf')-1;avisar(`Previsto! A ação do inimigo tem ${c.rec.estrategista.prever>1?'desvantagem dupla, −4':'desvantagem, −2'}.`)},
+  plano(){f.pfAgora=agora('pf')-2;f.rec.plano=true}, brecha(){f.rec.brecha=!f.rec.brecha},
+  fraqueza(){f.pfAgora=agora('pf')-1;avisar(`Teste Investigar, DT 8. Se passar, o próximo ataque de um aliado tem Vantagem e +${c.rec.estrategista.dados}d8 de dano.`)},
   furia:v=>mudaFuria(+v), furiaMais:()=>mudaFuria(1),
   ira(){f.rec.ira=true;f.rec.temp=(f.rec.temp||0)+Math.floor(agora('pv')/2)},
   iraAtaque(){f.pfAgora=agora('pf')-2;avisar('Gastou 2 PF. Role o ataque no outro alvo.')},
@@ -357,7 +373,7 @@ const REC={
   sangue(v){if(+v>0)sangrar(1);else{const r=f.rec;r.sangue=Math.max(0,(r.sangue||0)-1);r.dor=Math.max(0,(r.dor||0)-1);f.pvAgora=Math.min(c.pv,agora('pv')+1);if(f.pvAgora===1)f.morte=0}},
   pagar(){E.pagaVida=!E.pagaVida}, flagelar(v){sangrar(+v);f.rec.flagelo=v/2},
   vampiro(){const g=c.rec.sangue.vampiro;f.rec.temp=Math.min(g.max,(f.rec.temp||0)+g.ganha)},
-  cena(){if(c.rec.furia)mudaFuria(-99);const {saque,sangue}=f.rec;f.rec=limparRec({saque,sangue});avisar('Cena nova. Os bônus da cena passada acabaram.')}
+  cena(){if(c.rec.furia)mudaFuria(-99);const {saque,sangue,plano}=f.rec;f.rec=limparRec({saque,sangue,plano});avisar('Cena nova. Os bônus da cena passada acabaram.')}
 };
 function defesaAgora(){
   const p=c.posturas,o=c.opcaoDn;
@@ -506,8 +522,8 @@ function ganhoDoAtaque(crit){
 }
 function atacar(i){
   const a=c.ataques[i],x=d6(6),y=d6(6),crit=x+y>=12-Math.min(4,a.margem),seis=x+y===12,falha=x+y===2,tot=x+y+a.acerto+(seis?2:falha?-2:0);
-  const [,q,l,meio]=a.dado.match(/^(\d+)d(\d+)(\/2)?$/),n=q*(crit?a.mult:1),r=rolarDado(`${n}d${l}${meio||''}`),dano=Math.max(0,r.soma+a.mais);
-  abrir(a.nome,`<div class="rola"><div class="dados">${dado(6,x)}${dado(6,y)}</div><div class="dados menor">${r.html}</div><div class="depois"><div class="dupla"><p><span class="total">${tot}</span>Acerto</p><p><span class="total">${dano}</span>Dano</p></div><p style="text-align:center">Acerto: ${x+y} dos dados, ${sinal(a.acerto)} de bônus${seis?', +2 do acerto crítico':falha?', −2 da falha crítica':''}<br>Dano: ${n}d${l}${meio||''} (${r.v.join(' + ')}${meio?', metade':''})${a.mais?`, ${sinal(a.mais)} de bônus`:''}</p>${crit?'<p class="grita">Dano crítico!</p>':falha?'<p class="grita">Falha crítica!</p>':''}${a.avisos.map(z=>`<p class="erro" style="text-align:center">${z}</p>`).join('')}${ganhoDoAtaque(crit)}</div><p style="text-align:center;margin-top:16px"><button class="bt sim" data-a="atacar" data-i="${i}">Atacar de novo</button></p></div>`,1);girar();
+  const [,q,l,meio]=a.dado.match(/^(\d+)d(\d+)(\/2)?$/),n=q*(crit?a.mult:1),r=rolarDado(`${n}d${l}${meio||''}`),es=c.rec.estrategista,ex=es&&es.brecha?rolarDado(`${es.dados}d8`):null,dano=Math.max(0,r.soma+a.mais+(ex?ex.soma:0));
+  abrir(a.nome,`<div class="rola"><div class="dados">${dado(6,x)}${dado(6,y)}</div><div class="dados menor">${r.html}${ex?ex.html:''}</div><div class="depois"><div class="dupla"><p><span class="total">${tot}</span>Acerto</p><p><span class="total">${dano}</span>Dano</p></div><p style="text-align:center">Acerto: ${x+y} dos dados, ${sinal(a.acerto)} de bônus${seis?', +2 do acerto crítico':falha?', −2 da falha crítica':''}<br>Dano: ${n}d${l}${meio||''} (${r.v.join(' + ')}${meio?', metade':''})${a.mais?`, ${sinal(a.mais)} de bônus`:''}${ex?`, +${ex.soma} do Estrategista (${es.dados}d8)`:''}</p>${crit?'<p class="grita">Dano crítico!</p>':falha?'<p class="grita">Falha crítica!</p>':''}${a.avisos.map(z=>`<p class="erro" style="text-align:center">${z}</p>`).join('')}${ganhoDoAtaque(crit)}</div><p style="text-align:center;margin-top:16px"><button class="bt sim" data-a="atacar" data-i="${i}">Atacar de novo</button></p></div>`,1);girar();
   // O saque gasto em dano vale para um ataque só.
   if(f.rec.dano){f.rec.dano=0;desenhar();salvar()}
 }
@@ -619,7 +635,7 @@ const A={
     const teto=q==='pv'&&c.rec.sangue?Math.max(antes,c.pv-c.rec.sangue.n):c[q];if(i>0&&antes>=teto&&teto<c[q])return avisar('O resto da vida está preso no Sangue. Só volta com descanso.');
     f[q+'Agora']=Math.max(0,Math.min(teto,antes+i));if(q==='pv'&&(antes===0)!==(f.pvAgora===0)){f.morte=0;E.sumiu=f.pvAgora?null:'todos'}desenhar();salvar()},
   // Descansar também encerra a cena.
-  encher(){f.pvAgora=f.pfAgora=null;f.morte=0;if(c.rec.furia)mudaFuria(-99);f.rec=limparRec({saque:f.rec.saque});desenhar();salvar()},
+  encher(){f.pvAgora=f.pfAgora=null;f.morte=0;if(c.rec.furia)mudaFuria(-99);f.rec=limparRec({saque:f.rec.saque,plano:f.rec.plano});desenhar();salvar()},
   abaVis(v){E.vis=v;desenhar()},
   visual(v){const k=E.vis,at=visualDe(f);if(k==='raca'||k==='classe')f[k]=v||null;else if(k==='itens'||k==='barba')f.visual.itens=at.itens.includes(v)?at.itens.filter(x=>x!==v):[...at.itens,v];else f.visual[k]=v||null;desenhar();salvar()},
   cor(v){const [k,x]=v.split(':');if(k.startsWith('c.'))f.visual.cores={...f.visual.cores,[k.slice(2)]:x};else f.visual[k]=x||null;desenhar();salvar()},

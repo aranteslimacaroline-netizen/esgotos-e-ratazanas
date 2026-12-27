@@ -33,6 +33,8 @@ function efeitosDe(f,k,codigo){
   if(k.escolhas.some(o=>o[0]==='chao')||k.degraus.some(d=>(d.multiEsc||[]).some(o=>o&&o[0]==='chao'))) por('pancadaria',2,'Caminho do Chão','para agarrar e imobilizar');
   if(k.escolhas.some(o=>o[0]==='imediata')) por('iniciativa',1+(k.classe.id==='guerreiro'?k.melhoras:0),'Postura Imediata',k.posturas.some(p=>p.id==='imediata')?'':'com a postura ativa');
   k.habs.forEach(h=>(POR_HAB[h.id]||[]).forEach(([p,v,q])=>por(p,v,h.nome,q)));
+  const rc=f.rec||{};
+  if(rc.avPer&&E[rc.avPer]&&[k.classe,...k.degraus.map(d=>d.multi)].some(x=>x&&x.id==='ladino')) por(rc.avPer,2*(rc.avalia||1),'Avaliação de cena');
   if(codigo&&POR_CODIGO[codigo.id]) por(POR_CODIGO[codigo.id][0],2,'Código: '+codigo.nome,POR_CODIGO[codigo.id][1]);
   // Quem está morrendo fica caído e vulnerável.
   const c=f.pvAgora===0?[...new Set([...(f.cond||[]),'caido'])]:f.cond||[], tem=x=>c.includes(x), atr=(l,v,de)=>PERICIAS.forEach(p=>l.includes(p.atr)&&por(p.id,v,de));
